@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Git pas à pas PMB</title>
+<meta name="claude:search" content="Guide Git pour débutants, très commenté, pour une équipe de projet qui travaille sur un dépôt GitHub. On choisit ses initiales et toutes les commandes s'adaptent : créer sa branche à partir de main, faire un commit, pousser sa branche, se remettre à jour de main, ouvrir une Pull Request. Un plan de métro montre les branches, chaque bloc de commandes a un bouton Copier.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : un mode d'emploi patient pour des débutants
+   IDEA le plan de métro : main est la ligne principale, chaque personne a sa ligne qui part et revient
+   PICTURE le plan des lignes avec les commandes écrites à chaque station, recoloré selon la personne choisie
+   COLOUR blanc, encre presque noire, une couleur de ligne par personne (rose, bleu, jaune, vert d'eau)
+   TYPE Overpass (signalétique) + JetBrains Mono pour les commandes
+   LAYOUT titre et choix des initiales en haut, plan pleine largeur, puis étapes numérotées en une colonne avec le code à côté */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#16181d,#eef0f3);--mute:light-dark(#5b6170,#a3a9b6);--rule:light-dark(#e3e5ea,#2b2f37);--code:light-dark(#f4f5f7,#1b1e24);--main:light-dark(#16181d,#eef0f3);--ln:#e4007c;--warn:light-dark(#fff3d6,#3a2f12);--ok:light-dark(#e3f6ef,#123128)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance;font-weight:800}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 8px;letter-spacing:-.01em;font-weight:800}
+h3{font-size:18px;margin:18px 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--mute)}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 0}
+.who span{font-weight:600}
+.who button{font:600 16px Overpass,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:2px solid var(--c);background:transparent;color:var(--ink);cursor:pointer}
+.who button[aria-pressed=true]{background:var(--c);color:#fff}
+.who button:focus-visible,.copy:focus-visible,input:focus-visible{outline:3px solid var(--ln);outline-offset:2px}
+.who input{font:16px "JetBrains Mono",monospace;width:7.5em;min-height:44px;padding:0 10px;border:2px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink)}
+.map{border-block:1px solid var(--rule);background:light-dark(#fafafa,#16191e)}
+.scroll{overflow-x:auto}
+.map svg{display:block;width:100%;min-width:720px;height:auto}
+.map text{font-family:"JetBrains Mono",monospace;font-size:14px;fill:var(--ink);paint-order:stroke;stroke:light-dark(#fafafa,#16191e);stroke-width:4px}
+.map .t{font-family:Overpass,sans-serif;font-weight:600;font-size:14px;fill:var(--mute)}
+.toc{display:flex;gap:8px 20px;flex-wrap:wrap;font-weight:600}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:2px solid var(--ln);white-space:nowrap}
+@media(min-width:900px){.toc{position:sticky;top:0;background:var(--bg);z-index:2;padding-block:12px;border-bottom:1px solid var(--rule)}}
+.step{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px 40px;padding-block:34px;border-top:1px solid var(--rule)}
+.step>header{grid-column:1/-1;display:flex;gap:16px;align-items:center}
+.num{flex:none;width:48px;height:48px;border-radius:50%;border:5px solid var(--ln);display:grid;place-items:center;font-weight:800;font-size:20px;background:var(--bg)}
+.box{position:relative;background:var(--code);border-radius:10px;border:1px solid var(--rule);margin:0 0 14px}
+pre{margin:0;padding:16px 16px 14px;overflow-x:auto;font:14.5px/1.6 "JetBrains Mono",Consolas,monospace}
+pre .c{color:var(--mute)}
+pre .b,code .b{color:var(--ln);font-weight:600}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.92em;background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.boxh{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 0 16px;font-size:13px;color:var(--mute);font-weight:600}
+.copy{font:600 14px Overpass,sans-serif;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.note{border-radius:10px;padding:12px 16px;margin:0 0 12px}
+.note.w{background:var(--warn)}.note.o{background:var(--ok)}
+.note p{margin:0}
+ul,ol{margin:0 0 12px;padding-left:1.3em}li{margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:800}
+td:first-child{white-space:nowrap}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:820px){.step{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-weight:600}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Git pas à pas : ta branche, tes commits, ta Pull Request</h1>
+  <p class="lead">Pour le dépôt <a href="https://github.com/theogalland-eng/PMB-interface">theogalland-eng/PMB-interface</a>. Chacun travaille sur sa branche, et le code n'arrive dans <code>main</code> que par une Pull Request relue par quelqu'un d'autre.</p>
+  <div class="who" role="group" aria-label="Choisir ses initiales">
+    <span>Je suis :</span>
+    <button data-i="SI" style="--c:#e4007c">SI Sylvain</button>
+    <button data-i="RM" style="--c:#0072ce">RM Romane</button>
+    <button data-i="CH" style="--c:#c98a00">CH Charlie</button>
+    <button data-i="TG" style="--c:#00a88f">TG Théo</button>
+    <label for="custom" style="font-weight:600">ou autre :</label>
+    <input id="custom" maxlength="20" placeholder="XX_PMB" aria-label="Nom de branche personnalisé">
+  </div>
+  <p style="margin-top:10px;color:var(--mute)">Toutes les commandes de la page utilisent ta branche <code><span class="b">SI_PMB</span></code>.</p>
+</div></header>
+
+<section class="map" aria-label="Plan des branches"><div class="scroll"><svg id="plan" viewBox="0 0 980 300" role="img" aria-label="La ligne main et ta branche : elle part de main, reçoit des commits, se remet à jour de main, est poussée puis revient dans main par une Pull Request"></svg></div></section>
+
+<nav class="band" style="padding-block:14px" aria-label="Sommaire"><div class="wrap toc">
+  <a href="#vocab">Les mots</a><a href="#install">0. Une seule fois</a><a href="#branche">1. Créer sa branche</a><a href="#commit">2. Commit</a><a href="#push">3. Push</a><a href="#maj">4. Se mettre à jour de main</a><a href="#pr">5. Pull Request</a><a href="#seance">Routine de séance</a><a href="#secours">En cas de pépin</a><a href="#memo">Aide-mémoire</a>
+</div></nav>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+
+<section id="vocab" class="step"><header><div class="num">?</div><h2>Les mots à connaître</h2></header>
+<div>
+  <p><b>Dépôt (repository)</b> : le dossier du projet suivi par Git. Il existe sur GitHub (le dépôt <i>distant</i>, appelé <code>origin</code>) et en copie sur ton PC (le dépôt <i>local</i>).</p>
+  <p><b>Branche</b> : une ligne de travail. <code>main</code> est la ligne officielle, celle qui doit toujours marcher. Ta branche <code><span class="b">SI_PMB</span></code> est ta ligne à toi : tu peux y casser des choses sans gêner les autres.</p>
+  <p><b>Commit</b> : une photo de tes fichiers à un instant, avec un message qui dit ce qui a changé. On peut toujours revenir à une photo.</p>
+</div>
+<div>
+  <p><b>Push</b> : envoyer tes commits de ton PC vers GitHub. Tant que tu n'as pas poussé, personne ne voit ton travail et il n'est sauvegardé que sur ton PC.</p>
+  <p><b>Pull</b> : récupérer sur ton PC ce qui a changé sur GitHub.</p>
+  <p><b>Merge (fusion)</b> : mélanger le travail d'une branche dans une autre.</p>
+  <p><b>Pull Request (PR)</b> : une demande, faite sur le site GitHub, pour fusionner ta branche dans <code>main</code>. Un coéquipier relit, puis on fusionne.</p>
+</div></section>
+
+<section id="install" class="step"><header><div class="num">0</div><h2>Une seule fois : installer et récupérer le projet</h2></header>
+<div>
+  <p>Installe Git depuis <a href="https://git-scm.com/download/win">git-scm.com</a> (options par défaut). Ouvre ensuite un terminal : <b>PowerShell</b>, ou <b>Git Bash</b> qui s'installe avec Git. Toutes les commandes de cette page marchent dans les deux.</p>
+  <p>Tu dois avoir un compte GitHub et avoir été ajouté comme collaborateur du dépôt, sinon le push sera refusé.</p>
+  <div class="note o"><p>Au premier push, Windows ouvre une fenêtre de connexion GitHub dans le navigateur. Connecte-toi une fois, c'est retenu ensuite.</p></div>
+</div>
+<div>
+  <div class="box"><div class="boxh">Configurer ton nom (une fois par PC)<button class="copy">Copier</button></div><pre><span class="c"># Le nom et l'adresse qui apparaîtront sur tes commits.</span>
+<span class="c"># Mets l'adresse de ton compte GitHub pour que GitHub te reconnaisse.</span>
+git config --global user.name "Prénom Nom"
+git config --global user.email "ton.adresse@exemple.com"</pre></div>
+  <div class="box"><div class="boxh">Copier le dépôt sur ton PC (une fois)<button class="copy">Copier</button></div><pre><span class="c"># Va d'abord dans le dossier où tu veux ranger le projet, par exemple :</span>
+cd ~/Documents
+<span class="c"># « clone » télécharge tout le dépôt, avec son historique.</span>
+git clone https://github.com/theogalland-eng/PMB-interface.git
+<span class="c"># Entre dans le dossier créé : toutes les commandes git se tapent DEDANS.</span>
+cd PMB-interface</pre></div>
+</div></section>
+
+<section id="branche" class="step"><header><div class="num">1</div><h2>Créer ta branche à partir de main</h2></header>
+<div>
+  <p>Créer une branche, c'est copier <code>main</code> dans une nouvelle ligne. On part donc d'un <code>main</code> <b>à jour</b>, sinon ta branche démarre avec du retard.</p>
+  <p>Convention de l'équipe : une branche par personne, nommée avec tes initiales, <code><span class="b">SI_PMB</span></code>.</p>
+  <div class="note w"><p>Ta branche existe déjà sur GitHub (c'est le cas de CH_PMB, RM_PMB et TG_PMB) ? Ne la recrée pas : utilise le second bloc.</p></div>
+</div>
+<div>
+  <div class="box"><div class="boxh">Nouvelle branche<button class="copy">Copier</button></div><pre><span class="c"># 1. Se placer sur main.</span>
+git switch main
+<span class="c"># 2. Récupérer la dernière version de main depuis GitHub.</span>
+git pull
+<span class="c"># 3. Créer ta branche (copie de main) et aller dessus.</span>
+<span class="c">#    -c veut dire « create ».</span>
+git switch -c <span class="b">SI_PMB</span>
+<span class="c"># 4. La publier sur GitHub. -u relie ta branche locale à celle de GitHub :</span>
+<span class="c">#    ensuite un simple « git push » ou « git pull » suffira.</span>
+git push -u origin <span class="b">SI_PMB</span></pre></div>
+  <div class="box"><div class="boxh">Ta branche existe déjà sur GitHub<button class="copy">Copier</button></div><pre><span class="c"># Télécharge la liste des branches de GitHub.</span>
+git fetch
+<span class="c"># Git voit que la branche existe sur GitHub et crée la copie locale, déjà reliée.</span>
+git switch <span class="b">SI_PMB</span>
+<span class="c"># Vérifie : la ligne avec * est la branche où tu es.</span>
+git branch</pre></div>
+</div></section>
+
+<section id="commit" class="step"><header><div class="num">2</div><h2>Enregistrer ton travail : le commit</h2></header>
+<div>
+  <p>Un commit se fait en deux temps. D'abord <code>git add</code> choisit les fichiers à mettre dans la photo, ensuite <code>git commit</code> prend la photo avec un message.</p>
+  <h3>Un bon message</h3>
+  <ul>
+    <li>Une phrase courte qui dit ce que fait le changement : <code>Ajoute l'affichage OLED du bus 5 V</code>.</li>
+    <li>À éviter : <code>modif</code>, <code>test</code>, <code>fix</code>. Dans trois semaines, personne ne saura ce que c'était.</li>
+    <li>Un commit par petite étape qui marche, plutôt qu'un énorme commit en fin de séance.</li>
+  </ul>
+  <div class="note w"><p>Vérifie toujours que tu es sur <code><span class="b">SI_PMB</span></code> avant de commiter, jamais sur <code>main</code>. <code>git status</code> l'affiche en première ligne.</p></div>
+</div>
+<div>
+  <div class="box"><div class="boxh">Commiter<button class="copy">Copier</button></div><pre><span class="c"># Voir où tu es et ce qui a changé :</span>
+<span class="c">#   en rouge = modifié mais pas encore ajouté, en vert = prêt pour le commit.</span>
+git status
+<span class="c"># Voir le détail des lignes modifiées (touche q pour sortir).</span>
+git diff
+<span class="c"># Ajouter un fichier précis (guillemets si le chemin contient des espaces)...</span>
+git add "Programme Carte_PMB_2U_with_wifi_interface/fichier.ino"
+<span class="c"># ...ou ajouter tout ce qui a changé dans le dossier courant.</span>
+git add .
+<span class="c"># Prendre la photo avec un message clair. -m = message.</span>
+git commit -m "Ajoute l'affichage OLED du bus 5 V"
+<span class="c"># Voir les 5 derniers commits, un par ligne.</span>
+git log --oneline -5</pre></div>
+</div></section>
+
+<section id="push" class="step"><header><div class="num">3</div><h2>Envoyer ta branche sur GitHub : le push</h2></header>
+<div>
+  <p>Le commit reste sur ton PC. Le push l'envoie sur GitHub, dans <i>ta</i> branche. Ça ne touche pas à <code>main</code> : tu peux pousser aussi souvent que tu veux, et c'est conseillé au moins à chaque fin de séance (sauvegarde).</p>
+  <div class="note w"><p>Push refusé (« rejected », « fetch first ») ? GitHub a des commits que tu n'as pas, par exemple si tu as poussé depuis un autre PC. Fais <code>git pull</code> puis recommence le push. N'utilise jamais <code>--force</code>.</p></div>
+</div>
+<div>
+  <div class="box"><div class="boxh">Pousser<button class="copy">Copier</button></div><pre><span class="c"># Envoie les commits de ta branche vers sa copie sur GitHub.</span>
+git push
+<span class="c"># Si Git répond « has no upstream branch » (branche jamais publiée) :</span>
+git push -u origin <span class="b">SI_PMB</span></pre></div>
+  <p>Contrôle : sur la page du dépôt GitHub, choisis ta branche dans le menu en haut à gauche. Ton dernier commit doit apparaître.</p>
+</div></section>
+
+<section id="maj" class="step"><header><div class="num">4</div><h2>Te remettre à jour de main</h2></header>
+<div>
+  <p>Pendant que tu travailles, les autres fusionnent leurs PR dans <code>main</code>. Ta branche prend du retard. Pour récupérer leur travail, tu fusionnes <code>main</code> <b>dans ta branche</b>.</p>
+  <p>À faire au début de chaque séance, et toujours avant d'ouvrir une Pull Request.</p>
+  <div class="note w"><p>Commite d'abord ton travail en cours (étape 2). Avec des fichiers modifiés non commités, Git peut refuser de changer de branche.</p></div>
+</div>
+<div>
+  <div class="box"><div class="boxh">Récupérer main dans ta branche<button class="copy">Copier</button></div><pre><span class="c"># 1. Aller sur main et la mettre à jour depuis GitHub.</span>
+git switch main
+git pull
+<span class="c"># 2. Revenir sur ta branche.</span>
+git switch <span class="b">SI_PMB</span>
+<span class="c"># 3. Fusionner main dans ta branche. Si un éditeur de texte s'ouvre</span>
+<span class="c">#    pour le message du merge, enregistre et ferme-le tel quel.</span>
+git merge main
+<span class="c"># 4. Envoyer le résultat sur GitHub.</span>
+git push</pre></div>
+  <h3>Et s'il y a un conflit ?</h3>
+  <p>Un conflit arrive quand toi et quelqu'un d'autre avez modifié les mêmes lignes. Git s'arrête et marque le fichier ainsi :</p>
+  <div class="box"><pre><span class="c">&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD</span>
+ta version des lignes
+<span class="c">=======</span>
+la version venue de main
+<span class="c">&gt;&gt;&gt;&gt;&gt;&gt;&gt; main</span></pre></div>
+  <div class="box"><div class="boxh">Résoudre<button class="copy">Copier</button></div><pre><span class="c"># Liste les fichiers en conflit (« both modified »).</span>
+git status
+<span class="c"># Ouvre chaque fichier, garde la bonne version (ou un mélange des deux),</span>
+<span class="c"># puis SUPPRIME les trois lignes de marqueurs &lt;&lt;&lt;&lt;&lt;&lt;&lt;, ======= et &gt;&gt;&gt;&gt;&gt;&gt;&gt;.</span>
+<span class="c"># Ensuite, marque le conflit comme réglé et termine la fusion :</span>
+git add .
+git commit -m "Fusionne main dans <span class="b">SI_PMB</span>"
+git push
+<span class="c"># Perdu au milieu ? Annule la fusion et reviens à l'état d'avant :</span>
+git merge --abort</pre></div>
+</div></section>
+
+<section id="pr" class="step"><header><div class="num">5</div><h2>Faire entrer ton travail dans main : la Pull Request</h2></header>
+<div>
+  <p>On ne pousse jamais directement sur <code>main</code>. Quand une partie de ton travail marche et est testée sur la carte, tu ouvres une PR sur le site GitHub.</p>
+  <ol>
+    <li>Fais l'étape 4 (te mettre à jour de main) et vérifie que ton code compile toujours.</li>
+    <li>Sur la page du dépôt, clique sur <b>Compare &amp; pull request</b> (bandeau jaune), ou onglet <b>Pull requests</b> puis <b>New pull request</b>.</li>
+    <li>Règle les menus : <code>base: main</code> ← <code>compare: <span class="b">SI_PMB</span></code>.</li>
+    <li>Titre clair et description : ce qui change, comment tu l'as testé.</li>
+    <li>À droite, <b>Reviewers</b> : choisis un coéquipier. Clique sur <b>Create pull request</b>.</li>
+  </ol>
+</div>
+<div>
+  <h3>Pour celui qui relit</h3>
+  <ol>
+    <li>Onglet <b>Files changed</b> : lis les modifications, laisse un commentaire sur une ligne si besoin.</li>
+    <li><b>Review changes</b> → <b>Approve</b> si c'est bon.</li>
+    <li><b>Merge pull request</b> puis <b>Confirm merge</b>. Le travail est dans <code>main</code>.</li>
+  </ol>
+  <div class="note o"><p>Après une fusion, tout le monde refait l'étape 4 pour récupérer le nouveau <code>main</code>. Tu peux continuer à travailler sur la même branche <code><span class="b">SI_PMB</span></code> : pas besoin d'en recréer une.</p></div>
+  <div class="note w"><p>Si GitHub affiche « This branch has conflicts », fais l'étape 4 sur ton PC, règle les conflits, pousse : la PR se met à jour toute seule.</p></div>
+</div></section>
+
+<section id="seance" class="step"><header><div class="num">↻</div><h2>La routine d'une séance</h2></header>
+<div>
+  <h3>En arrivant</h3>
+  <div class="box"><div class="boxh">Début de séance<button class="copy">Copier</button></div><pre><span class="c"># Dans le dossier du projet :</span>
+cd PMB-interface
+git switch main
+git pull
+git switch <span class="b">SI_PMB</span>
+git merge main
+git status</pre></div>
+</div>
+<div>
+  <h3>En partant (même si ce n'est pas fini)</h3>
+  <div class="box"><div class="boxh">Fin de séance<button class="copy">Copier</button></div><pre>git status
+git add .
+git commit -m "Ce que j'ai fait aujourd'hui, en une phrase"
+<span class="c"># Sauvegarde sur GitHub, ta branche seulement.</span>
+git push</pre></div>
+  <p>Ensuite, si une partie est terminée et testée : ouvre une Pull Request (étape 5).</p>
+</div></section>
+
+<section id="secours" class="step"><header><div class="num">!</div><h2>En cas de pépin</h2></header>
+<div>
+  <h3>Je ne sais plus où j'en suis</h3>
+  <div class="box"><div class="boxh">Diagnostic<button class="copy">Copier</button></div><pre><span class="c"># Branche actuelle et fichiers modifiés : la commande à taper en premier.</span>
+git status
+<span class="c"># Toutes les branches, locales et sur GitHub (remotes/...).</span>
+git branch -a
+<span class="c"># Historique en arbre, toutes branches.</span>
+git log --oneline --graph --all -15</pre></div>
+  <h3>Git refuse de changer de branche (« would be overwritten »)</h3>
+  <div class="box"><div class="boxh">Mettre de côté<button class="copy">Copier</button></div><pre><span class="c"># Range tes modifications non commitées dans un tiroir.</span>
+git stash
+git switch main
+<span class="c"># ... plus tard, de retour sur ta branche, ressors-les :</span>
+git switch <span class="b">SI_PMB</span>
+git stash pop</pre></div>
+</div>
+<div>
+  <h3>J'ai commité sur main par erreur (pas encore poussé)</h3>
+  <div class="box"><div class="boxh">Déplacer les commits vers ta branche<button class="copy">Copier</button></div><pre><span class="c"># Tu es sur main avec des commits en trop. Crée une branche qui les garde :</span>
+git switch -c <span class="b">SI_PMB</span>_secours
+<span class="c"># Remets main exactement comme sur GitHub.</span>
+<span class="c"># ATTENTION : à faire seulement après la ligne au-dessus, sinon tu perds les commits.</span>
+git switch main
+git reset --hard origin/main
+<span class="c"># Récupère ces commits dans ta vraie branche.</span>
+git switch <span class="b">SI_PMB</span>
+git merge <span class="b">SI_PMB</span>_secours</pre></div>
+  <h3>Annuler mon dernier commit (pas encore poussé)</h3>
+  <div class="box"><div class="boxh">Défaire le commit, garder les fichiers<button class="copy">Copier</button></div><pre><span class="c"># Le commit disparaît, tes modifications restent dans les fichiers.</span>
+git reset --soft HEAD~1</pre></div>
+  <div class="note w"><p>Déjà poussé ? Ne réécris pas l'historique : corrige avec un nouveau commit. Et jamais de <code>git push --force</code>.</p></div>
+</div></section>
+
+<section id="memo" class="step" style="display:block"><header style="margin-bottom:14px"><div class="num">≡</div><h2>Aide-mémoire</h2></header>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Je veux…</th><th>Commande</th><th>Remarque</th></tr></thead>
+<tbody id="memoBody"></tbody>
+</table></div></section>
+
+</div></main>
+<footer class="band" style="padding-top:0"><div class="wrap"><p>BEI N7A3, Power Monitoring Board. Règles de l'équipe : une branche par personne, merge sur main uniquement par Pull Request relue, jamais de <code>--force</code>.</p></div></footer>
+
+<script>
+{
+const COL={SI:"#e4007c",RM:"#0072ce",CH:"#c98a00",TG:"#00a88f"};
+const memo=[
+["Copier le dépôt (une fois)","git clone https://github.com/theogalland-eng/PMB-interface.git","Crée le dossier PMB-interface"],
+["Savoir où j'en suis","git status","À taper avant tout le reste"],
+["Créer ma branche depuis main","git switch main · git pull · git switch -c BR","Puis git push -u origin BR"],
+["Aller sur ma branche","git switch BR","git branch montre la branche active (*)"],
+["Préparer un commit","git add .","Ou un fichier précis"],
+["Faire un commit","git commit -m \"message clair\"","Sur ma branche, jamais sur main"],
+["Envoyer sur GitHub","git push","Ne modifie pas main"],
+["Me mettre à jour de main","git switch main · git pull · git switch BR · git merge main","Puis git push"],
+["Abandonner une fusion ratée","git merge --abort","Retour à l'état d'avant"],
+["Mettre de côté des modifs","git stash · git stash pop","Pour changer de branche"],
+["Voir l'historique","git log --oneline --graph --all -15",""],
+["Entrer dans main","Pull Request sur GitHub","Relue par un coéquipier"]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const plan=document.getElementById("plan");
+function drawPlan(br,col){
+  const y0=220,y1=95;
+  const st=(x,y,c,lab,ly,cls)=>`<circle cx="${x}" cy="${y}" r="11" fill="var(--bg)" stroke="${c}" stroke-width="6"/><text x="${x}" y="${ly}" text-anchor="middle"${cls?` class="${cls}"`:""}>${esc(lab)}</text>`;
+  let s=`<path d="M20 ${y0}H960" stroke="var(--main)" stroke-width="12" stroke-linecap="round"/>`;
+  s+=`<path d="M120 ${y0}C170 ${y0} 160 ${y1} 210 ${y1}H760C810 ${y1} 800 ${y0} 850 ${y0}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round"/>`;
+  s+=`<path d="M470 ${y0}C520 ${y0} 500 ${y1} 550 ${y1}" fill="none" stroke="var(--main)" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>`;
+  s+=`<text x="30" y="${y0-22}" class="t">main</text><text x="220" y="${y1+40}" class="t">${esc(br)}</text>`;
+  s+=st(120,y0,"var(--main)","git switch -c",y0+40);
+  s+=st(470,y0,"var(--main)","PR d'un coéquipier",y0+40,"t");
+  s+=st(850,y0,"var(--main)","Pull Request fusionnée",y0+40,"t");
+  s+=st(290,y1,col,"git commit",y1-28);
+  s+=st(420,y1,col,"git commit",y1-28);
+  s+=st(550,y1,col,"git merge main",y1-28);
+  s+=st(680,y1,col,"git push",y1-28);
+  plan.innerHTML=s;
+}
+const custom=document.getElementById("custom");
+const btns=[...document.querySelectorAll(".who button")];
+function apply(ini,raw){
+  const br=raw||(ini+"_PMB"),col=COL[ini]||"#7a4fd6";
+  document.documentElement.style.setProperty("--ln",col);
+  for(const el of document.querySelectorAll(".b"))el.textContent=br;
+  for(const b of btns)b.setAttribute("aria-pressed",String(!raw&&b.dataset.i===ini));
+  document.getElementById("memoBody").innerHTML=memo.map(r=>`<tr><td data-l="Je veux">${esc(r[0])}</td><td data-l="Commande"><code>${esc(r[1].replaceAll("BR",br))}</code></td><td data-l="Remarque">${esc(r[2])}</td></tr>`).join("");
+  drawPlan(br,col);
+  try{localStorage.setItem("gitpmb",JSON.stringify({ini,raw}))}catch(e){}
+}
+for(const b of btns)b.addEventListener("click",()=>{custom.value="";apply(b.dataset.i,"")});
+custom.addEventListener("input",()=>{const v=custom.value.trim().replace(/\s+/g,"_");apply("",v||"SI_PMB")});
+for(const b of document.querySelectorAll(".copy"))b.addEventListener("click",async()=>{
+  const txt=b.closest(".box").querySelector("pre").textContent;
+  try{await navigator.clipboard.writeText(txt);b.textContent="Copié"}catch(e){b.textContent="Sélectionne et copie"}
+  setTimeout(()=>b.textContent="Copier",1600);
+});
+let saved={ini:"SI",raw:""};
+try{saved=JSON.parse(localStorage.getItem("gitpmb"))||saved}catch(e){}
+if(saved.raw)custom.value=saved.raw;
+apply(saved.raw?"":(saved.ini||"SI"),saved.raw||"");
+}
+</script>
+</body>
+</html>
